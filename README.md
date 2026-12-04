@@ -20,6 +20,16 @@
   - Inbound HRIS webhook receiver (Workday, Lucca, BambooHR, generic JSON) with constant-time HMAC verification, 300s replay window, and event-id deduplication.
 - **Native GLPI 11 & 12 Tabler UI**: Built with `--tblr-*` variables, Tabler cards/badges/tables/icons (`ti ti-*`), and strict CSP (`script-src 'self'`, `style-src 'self'`, zero inline scripts or styles).
 
+## Screenshots
+
+Captured directly from a live GLPI 12.0.2 instance:
+
+### HR & IT Lifecycle Portal
+![HR Lifecycle Onboarding Portal](docs/img/cases-portal.png)
+
+### Webhook & Ecosystem Configuration
+![HR Onboarding Configuration](docs/img/config.png)
+
 ## Installation
 
 1. Copy the `plugin/` directory to your GLPI installation as `plugins/onboarding`.

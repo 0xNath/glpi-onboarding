@@ -76,6 +76,18 @@ function plugin_init_onboarding(): void
         'tools' => OnboardingMenu::class,
     ];
     $PLUGIN_HOOKS[$configHook]['onboarding'] = 'front/config.form.php';
+
+    // Allow HMAC-signed inbound HRIS webhooks on GLPI 11/12 Firewall.
+    if (
+        class_exists(\Glpi\Http\Firewall::class)
+        && method_exists(\Glpi\Http\Firewall::class, 'addPluginStrategyForLegacyScripts')
+    ) {
+        \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+            'onboarding',
+            '#^/front/webhook\.php$#',
+            \Glpi\Http\Firewall::STRATEGY_NO_CHECK
+        );
+    }
 }
 
 /**
