@@ -125,6 +125,19 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBST
                                placeholder="<?= $cfg['hr_webhook_secret'] !== '' ? 'Configured (leave blank to keep current)' : 'Enter HRIS HMAC secret' ?>">
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label" for="preboarding-hmac-secret">Pre-Boarding Self-Service HMAC Secret (secured at rest)</label>
+                        <input type="password"
+                               class="form-control"
+                               id="preboarding-hmac-secret"
+                               name="preboarding_hmac_secret"
+                               autocomplete="new-password"
+                               placeholder="<?= $cfg['preboarding_hmac_secret'] !== '' ? 'Configured (leave blank to keep current)' : 'Enter pre-boarding HMAC secret' ?>">
+                        <div class="form-hint">
+                            Used to sign and verify stateless pre-Day-1 checklist links (<code>front/preboarding.php</code>).
+                        </div>
+                    </div>
+
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label" for="hr-replay-window">HRIS Replay Window (seconds)</label>

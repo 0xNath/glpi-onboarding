@@ -16,7 +16,7 @@ use Glpi\Plugin\Hooks;
 use GlpiPlugin\Onboarding\Config;
 use GlpiPlugin\Onboarding\OnboardingMenu;
 
-define('PLUGIN_ONBOARDING_VERSION', '0.1.0');
+define('PLUGIN_ONBOARDING_VERSION', '0.2.0');
 define('PLUGIN_ONBOARDING_MIN_GLPI', '11.0.0');
 define('PLUGIN_ONBOARDING_MAX_GLPI', '12.0.99');
 
@@ -77,7 +77,7 @@ function plugin_init_onboarding(): void
     ];
     $PLUGIN_HOOKS[$configHook]['onboarding'] = 'front/config.form.php';
 
-    // Allow HMAC-signed inbound HRIS webhooks on GLPI 11/12 Firewall.
+    // Allow HMAC-signed inbound HRIS webhooks and pre-boarding self-service links on GLPI 11/12 Firewall.
     if (
         class_exists(\Glpi\Http\Firewall::class)
         && method_exists(\Glpi\Http\Firewall::class, 'addPluginStrategyForLegacyScripts')
@@ -85,6 +85,11 @@ function plugin_init_onboarding(): void
         \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
             'onboarding',
             '#^/front/webhook\.php$#',
+            \Glpi\Http\Firewall::STRATEGY_NO_CHECK
+        );
+        \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+            'onboarding',
+            '#^/front/preboarding\.php$#',
             \Glpi\Http\Firewall::STRATEGY_NO_CHECK
         );
     }

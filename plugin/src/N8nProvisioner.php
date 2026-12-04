@@ -25,6 +25,7 @@ final class N8nProvisioner
         'disable_ad_user',
         'revoke_sessions',
         'transfer_groups',
+        'reclaim_licenses',
     ];
 
     /** @var callable(string, array<string, string>, string, int): array{ok: bool, status_code: int, body?: string, error?: string} */

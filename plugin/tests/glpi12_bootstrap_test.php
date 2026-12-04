@@ -25,6 +25,26 @@ namespace Glpi\Plugin {
     }
 }
 
+namespace Glpi\Http {
+    // Simulate GLPI 12 Firewall registration API.
+    final class Firewall
+    {
+        public const STRATEGY_NO_CHECK = 'no_check';
+
+        /** @var list<array{plugin: string, pattern: string, strategy: string}> */
+        public static array $registered = [];
+
+        public static function addPluginStrategyForLegacyScripts(string $plugin, string $pattern, string $strategy): void
+        {
+            self::$registered[] = [
+                'plugin'   => $plugin,
+                'pattern'  => $pattern,
+                'strategy' => $strategy,
+            ];
+        }
+    }
+}
+
 namespace {
     define('GLPI_VERSION', '12.0.2');
 
@@ -46,10 +66,14 @@ namespace {
         'Hooks::SECURED_CONFIGS must be registered for onboarding'
     );
     $t->assertSame(
-        ['n8n_hmac_secret', 'hr_webhook_secret'],
+        ['n8n_hmac_secret', 'hr_webhook_secret', 'preboarding_hmac_secret'],
         $PLUGIN_HOOKS[Hooks::SECURED_CONFIGS]['onboarding'],
-        'Webhook secrets must be registered in SECURED_CONFIGS'
+        'Webhook and pre-boarding HMAC secrets must be registered in SECURED_CONFIGS'
     );
+    $t->assertSame(2, count(\Glpi\Http\Firewall::$registered), 'Firewall registers both webhook.php and preboarding.php');
+    $t->assertSame('#^/front/webhook\.php$#', \Glpi\Http\Firewall::$registered[0]['pattern'], 'Firewall allows webhook.php');
+    $t->assertSame('#^/front/preboarding\.php$#', \Glpi\Http\Firewall::$registered[1]['pattern'], 'Firewall allows preboarding.php');
+    $t->assertSame(\Glpi\Http\Firewall::STRATEGY_NO_CHECK, \Glpi\Http\Firewall::$registered[1]['strategy'], 'preboarding.php uses STRATEGY_NO_CHECK');
     $t->assertSame(['css/onboarding.css'], $PLUGIN_HOOKS[Hooks::ADD_CSS]['onboarding'], 'CSS asset registered');
     $t->assertSame(['js/onboarding.js'], $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['onboarding'], 'JS asset registered');
     $t->assertSame('front/config.form.php', $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['onboarding'], 'Config page registered');
@@ -57,6 +81,7 @@ namespace {
     $t->assertTrue(plugin_onboarding_check_config(), 'Config check is fail-open');
 
     $version = plugin_version_onboarding();
+    $t->assertSame('0.2.0', $version['version'], 'Plugin version is 0.2.0');
     $t->assertSame('11.0.0', $version['requirements']['glpi']['min'], 'GLPI min version is 11.0.0');
     $t->assertSame('12.0.99', $version['requirements']['glpi']['max'], 'GLPI max version is 12.0.99');
     $t->assertSame('8.2.0', $version['requirements']['php']['min'], 'PHP min version is 8.2.0');

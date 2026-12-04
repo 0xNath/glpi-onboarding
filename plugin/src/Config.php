@@ -25,6 +25,7 @@ final class Config
     public const SECURED_KEYS = [
         'n8n_hmac_secret',
         'hr_webhook_secret',
+        'preboarding_hmac_secret',
     ];
 
     /**
@@ -33,14 +34,15 @@ final class Config
     public static function defaults(): array
     {
         return [
-            'n8n_webhook_url'      => '',
-            'n8n_hmac_secret'      => '',
-            'n8n_allow_local_dev'  => 0,
-            'n8n_timeout_seconds'  => 10,
-            'hr_webhook_secret'    => '',
-            'hr_replay_window_sec' => 300,
-            'default_entity_id'    => 0,
-            'require_vault_handoff' => 1,
+            'n8n_webhook_url'         => '',
+            'n8n_hmac_secret'         => '',
+            'n8n_allow_local_dev'     => 0,
+            'n8n_timeout_seconds'     => 10,
+            'hr_webhook_secret'       => '',
+            'preboarding_hmac_secret' => '',
+            'hr_replay_window_sec'    => 300,
+            'default_entity_id'       => 0,
+            'require_vault_handoff'   => 1,
         ];
     }
 

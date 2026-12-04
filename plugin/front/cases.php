@@ -15,6 +15,7 @@ declare(strict_types=1);
 use GlpiPlugin\Onboarding\Blueprint;
 use GlpiPlugin\Onboarding\BlueprintRegistry;
 use GlpiPlugin\Onboarding\Config;
+use GlpiPlugin\Onboarding\CsvExporter;
 use GlpiPlugin\Onboarding\EcosystemBridge;
 use GlpiPlugin\Onboarding\LifecycleCase;
 use GlpiPlugin\Onboarding\LifecycleEngine;
@@ -157,6 +158,16 @@ foreach ($cases as $c) {
     $kpiOverdueAssets += (int) $sla['overdue_asset_returns'];
 }
 
+if (($_GET['export'] ?? '') === 'csv') {
+    $csv = CsvExporter::exportCases($cases, $engine, $today);
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="onboarding-compliance-' . $today->format('Ymd') . '.csv"');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    echo $csv;
+    return;
+}
+
 if (class_exists(\Html::class) && method_exists(\Html::class, 'header')) {
     \Html::header('HR Lifecycle Onboarding', $_SERVER['PHP_SELF'] ?? '', 'tools', OnboardingMenu::class);
 }
@@ -175,7 +186,11 @@ $blueprints = $registry->list();
                     Onboarding, Offboarding &amp; Mobility
                 </h2>
             </div>
-            <div class="col-auto ms-auto">
+            <div class="col-auto ms-auto d-flex gap-2">
+                <a href="cases.php?export=csv" class="btn btn-outline-primary">
+                    <i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>
+                    Export Compliance CSV
+                </a>
                 <a href="config.form.php" class="btn btn-outline-secondary">
                     <i class="ti ti-settings me-1" aria-hidden="true"></i>
                     Configuration

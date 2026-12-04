@@ -2,6 +2,16 @@
 
 All notable changes to `glpi-onboarding` will be documented in this file.
 
+## [0.2.0] - 2026-12-04
+
+### Added
+- **Departure Asset Return & SaaS License Reclamation Tracker** (`OffboardingReclaimer`): tracks assigned hardware (laptop, phone, YubiKey, badge) and paid SaaS/M365 licenses per departing employee, computes overdue return days, auto-escalates unreturned/high-security assets to managers or IT Security, calculates reclaimed monthly/annual savings, and dispatches signed `reclaim_licenses` n8n actions strictly after `effective_date` and required approvals.
+- **Quarterly Role-Drift & Access Recertification Engine** (`AccessRecertifier`): compares current AD/Entra groups and licenses against the employee's target role `Blueprint` (including post-mobility transfer comparison against a previous role blueprint) to detect privilege creep and generate quarterly manager recertification campaign checklists.
+- **HMAC-Signed Pre-Boarding Self-Service Checklist** (`PreboardingToken`, `front/preboarding.php`): stateless HMAC-SHA256 expiring links (`hash_equals`) enabling incoming hires before Day 1 (without a GLPI account) to confirm shipping address, keyboard layout (`AZERTY`/`QWERTY`/`QWERTZ`/`BEPO`), equipment choice, and preferred display name. Registered on GLPI 12 `Firewall::addPluginStrategyForLegacyScripts` with `STRATEGY_NO_CHECK`, strict CSP headers, and `preboarding_hmac_secret` stored in `Hooks::SECURED_CONFIGS`.
+- **HR/IT Compliance CSV Exporter** (`CsvExporter`, linked from `front/cases.php?export=csv`): exports onboarding/offboarding SLA & revocation evidence and SIEM audit logs with OWASP CSV formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r`, `\n`) and zero plaintext passwords.
+- Added `'reclaim_licenses'` to `N8nProvisioner::ALLOWED_ACTIONS`.
+- Unit test suites: `offboarding_reclaimer_test.php`, `access_recertifier_test.php`, `preboarding_token_test.php`, and `csv_exporter_test.php`, plus expanded `glpi12_bootstrap_test.php` Firewall and `SECURED_CONFIGS` checks.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added
