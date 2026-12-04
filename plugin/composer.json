@@ -1,0 +1,14 @@
+{
+    "name": "0xnath/glpi-onboarding",
+    "description": "HR Arrivals, Departures & Internal Mobility Lifecycle Orchestrator plugin for GLPI 11 & 12",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "GlpiPlugin\\Onboarding\\": "src/"
+        }
+    }
+}
