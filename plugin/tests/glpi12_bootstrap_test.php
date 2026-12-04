@@ -46,12 +46,43 @@ namespace Glpi\Http {
 }
 
 namespace {
+    // Simulate GLPI 12 Config + GLPIKey for SECURED_CONFIGS decryption test.
+    if (!class_exists('Config', false)) {
+        final class Config
+        {
+            /** @var array<string, array<string, mixed>> */
+            public static array $store = [];
+
+            /** @return array<string, mixed> */
+            public static function getConfigurationValues(string $context): array
+            {
+                return self::$store[$context] ?? [];
+            }
+
+            /** @param array<string, mixed> $values */
+            public static function setConfigurationValues(string $context, array $values): void
+            {
+                self::$store[$context] = array_merge(self::$store[$context] ?? [], $values);
+            }
+        }
+    }
+
+    if (!class_exists('GLPIKey', false)) {
+        final class GLPIKey
+        {
+            public function decrypt(string $value): string
+            {
+                return str_starts_with($value, 'ENC:') ? substr($value, 4) : $value;
+            }
+        }
+    }
+
     define('GLPI_VERSION', '12.0.2');
 
     require_once __DIR__ . '/bootstrap.php';
 
     use Glpi\Plugin\Hooks;
-    use GlpiPlugin\Onboarding\Config;
+    use GlpiPlugin\Onboarding\Config as OnboardingConfig;
     use GlpiPlugin\Onboarding\OnboardingMenu;
 
     $t = new TestRunner();
@@ -93,8 +124,31 @@ namespace {
     $t->assertTrue($ref->hasMethod('canView') && $ref->hasMethod('canCreate'), 'OnboardingMenu overrides canView/canCreate');
 
     // Guarded CSRF helpers on GLPI 12.
-    $t->assertTrue(Config::verifyCsrf([]), 'Config::verifyCsrf succeeds cleanly on GLPI 12');
-    $t->assertSame('', Config::getCsrfToken(), 'Config::getCsrfToken fails open without Session');
+    $t->assertTrue(OnboardingConfig::verifyCsrf([]), 'Config::verifyCsrf succeeds cleanly on GLPI 12');
+    $t->assertSame('', OnboardingConfig::getCsrfToken(), 'Config::getCsrfToken fails open without Session');
+
+    // SECURED_CONFIGS values encrypted at rest by GLPIKey must be decrypted on Config::getAll().
+    \Config::setConfigurationValues(OnboardingConfig::CONTEXT, [
+        'preboarding_hmac_secret' => 'ENC:my-real-preboarding-secret',
+        'hr_webhook_secret'       => 'ENC:my-real-hr-secret',
+        'n8n_webhook_url'         => 'https://n8n.example.com/webhook',
+    ]);
+    $loadedCfg = OnboardingConfig::getAll();
+    $t->assertSame(
+        'my-real-preboarding-secret',
+        $loadedCfg['preboarding_hmac_secret'],
+        'Config::getAll() transparently decrypts preboarding_hmac_secret via GLPIKey'
+    );
+    $t->assertSame(
+        'my-real-hr-secret',
+        $loadedCfg['hr_webhook_secret'],
+        'Config::getAll() transparently decrypts hr_webhook_secret via GLPIKey'
+    );
+    $t->assertSame(
+        'https://n8n.example.com/webhook',
+        $loadedCfg['n8n_webhook_url'],
+        'Non-secured config keys remain untouched'
+    );
 
     // Static CSP check on all front/*.php files.
     foreach (glob(dirname(__DIR__) . '/front/*.php') ?: [] as $frontFile) {

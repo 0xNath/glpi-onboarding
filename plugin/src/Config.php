@@ -61,6 +61,27 @@ final class Config
             }
         }
 
+        // GLPI encrypts SECURED_CONFIGS at rest via GLPIKey and returns ciphertext from
+        // Config::getConfigurationValues(). Decrypt secured keys transparently on read.
+        if (class_exists(\GLPIKey::class)) {
+            $glpiKey = new \GLPIKey();
+            if (method_exists($glpiKey, 'decrypt')) {
+                foreach (self::SECURED_KEYS as $securedKey) {
+                    if (!isset($stored[$securedKey]) || !is_string($stored[$securedKey]) || $stored[$securedKey] === '') {
+                        continue;
+                    }
+                    try {
+                        $decrypted = $glpiKey->decrypt($stored[$securedKey]);
+                        if (is_string($decrypted) && $decrypted !== '') {
+                            $stored[$securedKey] = $decrypted;
+                        }
+                    } catch (\Throwable) {
+                        // Preserve stored value if not encrypted with GLPIKey (e.g. legacy/test value).
+                    }
+                }
+            }
+        }
+
         return array_merge(self::defaults(), $stored);
     }
 

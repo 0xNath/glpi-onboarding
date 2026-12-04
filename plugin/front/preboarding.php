@@ -35,6 +35,12 @@ header('Cache-Control: no-store');
 
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
+global $CFG_GLPI;
+$rootDoc = is_array($CFG_GLPI ?? null) && isset($CFG_GLPI['root_doc'])
+    ? rtrim((string) $CFG_GLPI['root_doc'], '/')
+    : '';
+$faviconHref = $rootDoc !== '' ? $rootDoc . '/pics/favicon.ico' : '../../../pics/favicon.ico';
+
 $cfg = Config::getAll();
 $secret = trim((string) ($cfg['preboarding_hmac_secret'] ?? ''));
 
@@ -100,6 +106,7 @@ if ($claims !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pre-Boarding Checklist — GLPI HR Onboarding</title>
+    <link rel="icon" href="<?= $e($faviconHref) ?>">
     <link rel="stylesheet" href="../public/css/onboarding.css">
 </head>
 <body class="onboarding-preboarding-body">

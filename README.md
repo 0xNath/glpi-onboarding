@@ -31,6 +31,9 @@ Captured directly from a live GLPI 12.0.2 instance:
 ### HR & IT Lifecycle Portal
 ![HR Lifecycle Onboarding Portal](docs/img/cases-portal.png)
 
+### HMAC-Signed Pre-Boarding Self-Service Portal
+![Pre-Boarding Self-Service Checklist](docs/img/preboarding-portal.png)
+
 ### Webhook & Ecosystem Configuration
 ![HR Onboarding Configuration](docs/img/config.png)
 
